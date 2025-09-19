@@ -1,0 +1,7 @@
+{
+  "name": "Agentic Workflow ",
+  "description": "A visual dashboard for a multi-agent AI software development lifecycle, showcasing specialized agents and their roles in a synchronized, spec-driven workflow.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

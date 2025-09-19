@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-g" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agentic SDLC Orchestrator</title>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+      html, body, #root {
+        height: 100%;
+        overflow: hidden;
+      }
+      /* For custom scrollbars to match the dark theme */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #1f2937; /* bg-gray-800 */
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #4b5563; /* bg-gray-600 */
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #6b7280; /* bg-gray-500 */
+      }
+      /* Styles for collapsible code blocks */
+      .code-block-wrapper {
+        position: relative;
+      }
+      .code-block-wrapper.is-collapsed .collapsible-content {
+        max-height: 250px;
+        overflow: hidden;
+        position: relative;
+      }
+      /* This pseudo-element creates the fade-out effect at the bottom of a collapsed block */
+      .code-block-wrapper.is-collapsed .collapsible-content::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 50px;
+        background: linear-gradient(to bottom, transparent, #2d3748); /* Matches bg-slate-800 */
+      }
+      .code-block-toggle-btn {
+        position: absolute;
+        top: 0.75rem; /* Corresponds to prose-pre:p-4 */
+        right: 0.75rem;
+        background-color: #4a5568; /* bg-slate-600 */
+        color: white;
+        border: 1px solid #64748b; /* border-slate-500 */
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        z-index: 10;
+        opacity: 0.6;
+        transition: opacity 0.2s ease-in-out;
+      }
+      .code-block-wrapper:hover .code-block-toggle-btn {
+        opacity: 1;
+      }
+      /* Styles for resizable panel */
+      .resize-handle {
+        width: 12px;
+        cursor: col-resize;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: transparent;
+        transition: background-color 0.2s ease;
+      }
+      .resize-handle:hover, .resize-handle.resizing {
+        background-color: #1e40af; /* blue-800 */
+      }
+      .resize-handle::after {
+        content: '';
+        display: block;
+        width: 2px;
+        height: 40px;
+        background-color: #4b5563; /* gray-600 */
+        border-radius: 1px;
+      }
+       /* Styles for horizontal resizable panel */
+      .horizontal-resize-handle {
+        height: 12px;
+        cursor: row-resize;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: transparent;
+        transition: background-color 0.2s ease;
+      }
+      .horizontal-resize-handle:hover, .horizontal-resize-handle.resizing {
+        background-color: #1e40af; /* blue-800 */
+      }
+      .horizontal-resize-handle::after {
+        content: '';
+        display: block;
+        height: 2px;
+        width: 40px;
+        background-color: #4b5563; /* gray-600 */
+        border-radius: 1px;
+      }
+      /* Styles for Activity Feed */
+      @keyframes slide-in-fade {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .activity-log-item {
+        animation: slide-in-fade 0.5s ease-out forwards;
+      }
+      /* Animation for tooltips and labels */
+      @keyframes fade-in-fast {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fade-in-fast {
+        animation: fade-in-fast 0.2s ease-out forwards;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.1.1/",
+    "react/": "https://aistudiocdn.com/react@^19.1.1/",
+    "react": "https://aistudiocdn.com/react@^19.1.1",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.20.0"
+  }
+}
+</script>
+</head>
+  <body class="bg-gray-900 text-gray-100 font-sans antialiased">
+    <div id="root"></div>
+    <script>
+      // Initialize Mermaid.js to run manually, not on page load.
+      mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+    </script>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
