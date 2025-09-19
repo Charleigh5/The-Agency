@@ -168,10 +168,11 @@ export interface GenerateContentOptions {
     model: string;
     prompt: string;
     systemInstruction?: string;
-    jsonResponseSchema?: any;
+    jsonResponseSchema?: object;
 }
 
 export interface LLMProvider {
+    apiKey?: string;
     generateContent(options: GenerateContentOptions): Promise<{ text: string }>;
     isConfigured(): boolean;
 }
@@ -180,4 +181,8 @@ export interface LLMProvider {
 export interface User {
   id: string;
   color: string;
+}
+
+export interface FileWithRelativePath extends File {
+    readonly webkitRelativePath: string;
 }

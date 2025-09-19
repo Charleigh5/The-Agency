@@ -25,7 +25,7 @@ export const projectReducer = (state: ProjectState, action: ProjectAction): Proj
         ...state,
         projects: action.payload,
       };
-    case 'CREATE_PROJECT':
+    case 'CREATE_PROJECT': {
       const newProject: Project = {
           id: Date.now().toString(),
           name: getProjectNameFromPrompt(action.payload.prompt),
@@ -45,7 +45,8 @@ export const projectReducer = (state: ProjectState, action: ProjectAction): Proj
         activeProjectId: newProject.id,
         currentView: 'simulation',
       };
-    case 'DELETE_PROJECT':
+    }
+    case 'DELETE_PROJECT': {
       const newProjects = { ...state.projects };
       delete newProjects[action.payload];
       return {
@@ -54,6 +55,7 @@ export const projectReducer = (state: ProjectState, action: ProjectAction): Proj
         activeProjectId: state.activeProjectId === action.payload ? null : state.activeProjectId,
         currentView: state.activeProjectId === action.payload ? 'dashboard' : state.currentView,
       };
+    }
     case 'SET_ACTIVE_PROJECT':
         return {
             ...state,

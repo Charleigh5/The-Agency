@@ -96,8 +96,9 @@ const WorkspaceTab: React.FC<WorkspaceTabProps> = ({ agentId, annotations, dispa
                 return { ...task, attachmentIds: newAttachmentIds };
             }
             // If no attachments left, remove the property
-            const { attachmentIds, ...rest } = task;
-            return rest;
+            const newTask = { ...task };
+            delete newTask.attachmentIds;
+            return newTask;
         }
         return task;
     });

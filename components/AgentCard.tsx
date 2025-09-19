@@ -1,7 +1,8 @@
 
 import React, { useEffect, useState } from 'react';
 import type { Agent } from '../types';
-import { AGENT_ICONS, DefaultIcon } from './IconComponents';
+import { DefaultIcon } from './IconComponents';
+import { AGENT_ICONS } from './agentIcons';
 
 type SimulationStatus = 'idle' | 'pending' | 'processing' | 'completed' | 'error';
 
@@ -31,7 +32,6 @@ interface AgentCardProps {
   isSelected: boolean;
   onSelect: (agent: Agent) => void;
   simulationStatus: SimulationStatus;
-  progress?: number;
   error?: string | null;
   onDragStart: (e: React.DragEvent) => void;
   onDragEnd: (e: React.DragEvent) => void;
@@ -49,7 +49,6 @@ const AgentCard: React.FC<AgentCardProps> = ({
   isSelected,
   onSelect,
   simulationStatus,
-  progress,
   error,
   onDragStart,
   onDragEnd,

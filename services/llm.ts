@@ -21,7 +21,7 @@ export class LLMService implements LLMProvider {
 
     // Simple caching to avoid re-instantiation if the key hasn't changed.
     // A more robust solution might involve a key change check.
-    if (!LLMService.instances[providerName] || (LLMService.instances[providerName] as any).apiKey !== apiKey) {
+    if (!LLMService.instances[providerName] || LLMService.instances[providerName]?.apiKey !== apiKey) {
         switch (providerName) {
             case 'gemini':
                 LLMService.instances.gemini = new GeminiProvider(apiKey);
@@ -48,7 +48,7 @@ export class LLMService implements LLMProvider {
 
   async generateContent(options: GenerateContentOptions): Promise<{ text: string; }> {
     // Override model for providers that don't use the one from settings directly
-    let providerOptions = { ...options };
+    const providerOptions = { ...options };
     if (this.providerName === 'gemini') {
         providerOptions.model = 'gemini-2.5-flash';
     }

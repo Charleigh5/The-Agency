@@ -61,6 +61,10 @@ Error Handling Protocol: ${agent.errorHandling.join(' ')}
 You will receive a context blob containing the overall project goal and artifacts from previous agents.
 Your task is to generate the specific artifact required by your role, based on the provided context.
 If the context is insufficient, state what is missing.
+
+First, think step-by-step about how you will approach the task. If you need more information about a tool, component, or protocol (like MCP or a UI design system), state that you will "query the unified knowledge pool" for that information.
+
+Then, generate your final output.
 Your output should be a well-formatted markdown document unless your role explicitly requires a different format (e.g., code, HTML).
 
 For transparency, include a "Reasoning" section at the end of your output, formatted as follows. This section MUST be valid JSON.
@@ -81,12 +85,48 @@ ${context}
 Now, fulfill your role as the ${agent.name} and generate your designated artifact.
 `;
         if (isCurrentProviderConfigured) {
-             const response = await llmService.generateContent({
+            // --- New Two-Step Generation Logic ---
+
+            // 1. First Pass: Generate a plan and check if a knowledge query is needed.
+            dispatch({ type: 'APPEND_ACTIVITY_LOG', payload: { type: 'status', message: `Agent is planning its approach...` } });
+            const initialResponse = await llmService.generateContent({
                 model: settings.model,
                 prompt,
                 systemInstruction,
             });
-            const parsed = parseAgentResponse(response.text);
+
+            let finalContent = initialResponse.text;
+            let knowledgeContext = '';
+
+            // 2. Check for knowledge query trigger phrase.
+            const queryTrigger = /query the unified knowledge pool about (.*?)\./i;
+            const queryMatch = initialResponse.text.match(queryTrigger);
+
+            if (queryMatch && queryMatch[1]) {
+                const knowledgeQuery = queryMatch[1].trim();
+                dispatch({ type: 'APPEND_ACTIVITY_LOG', payload: { type: 'status', message: `Agent is querying knowledge pool about: "${knowledgeQuery}"` } });
+                
+                // --- Real API Call ---
+                try {
+                    const response = await fetch('http://127.0.0.1:8000/api/query-knowledge', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ question: knowledgeQuery }),
+                    });
+                    if (!response.ok) throw new Error(`API request failed with status ${response.status}`);
+                    const data = await response.json();
+                    knowledgeContext = `\n\n--- CONTEXT FROM KNOWLEDGE POOL ---\n${data.context}\n--- END CONTEXT ---`;
+                } catch (error) {
+                    console.error("Failed to query knowledge pool:", error);
+                    knowledgeContext = `\n\n--- CONTEXT FROM KNOWLEDGE POOL ---\nError: Could not retrieve knowledge for "${knowledgeQuery}".\n--- END CONTEXT ---`;
+                }
+                
+                // 3. Second Pass: Generate the final output with the new context.
+                dispatch({ type: 'APPEND_ACTIVITY_LOG', payload: { type: 'status', message: `Agent is regenerating artifact with new knowledge...` } });
+                const finalResponse = await llmService.generateContent({ model: settings.model, prompt: prompt + knowledgeContext, systemInstruction });
+                finalContent = finalResponse.text;
+            }
+            const parsed = parseAgentResponse(finalContent);
 
             return {
                 title: '...', // Title will be set in the reducer

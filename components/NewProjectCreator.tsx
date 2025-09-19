@@ -4,12 +4,36 @@ import { useProject } from '../state/ProjectContext';
 import { useSettings } from '../state/SettingsProvider';
 import { PaperclipIcon, MicrophoneIcon, LightbulbIcon, TrashIcon, FileIcon, FolderPlusIcon, PMIcon, DevIcon } from './IconComponents';
 import { Type } from '@google/genai';
+import type { FileWithRelativePath } from '../types';
+
+interface SpeechRecognitionEvent extends Event {
+  resultIndex: number;
+  results: SpeechRecognitionResultList;
+}
+
+interface SpeechRecognition extends EventTarget {
+  new(): SpeechRecognition;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: (event: SpeechRecognitionEvent) => void;
+  onend: () => void;
+  onerror: (event: ErrorEvent) => void;
+  start: () => void;
+  stop: () => void;
+}
 
 declare global {
     interface Window {
-        SpeechRecognition: any;
-        webkitSpeechRecognition: any;
+        SpeechRecognition: typeof SpeechRecognition;
+        webkitSpeechRecognition: typeof SpeechRecognition;
     }
+}
+
+interface AppIdea {
+  title: string;
+  description: string;
+  keyFeatures: string[];
+  targetAudience: string;
 }
 
 const TEMPLATES = [
@@ -52,19 +76,23 @@ const NewProjectCreator: React.FC = () => {
     const [isProcessingFiles, setIsProcessingFiles] = useState(false);
     const [isGeneratingIdea, setIsGeneratingIdea] = useState(false);
     const [isListening, setIsListening] = useState(false);
-    
-    const recognitionRef = useRef<any>(null);
+    const [speechRecognitionSupported, setSpeechRecognitionSupported] = useState(true);
+
+    const recognitionRef = useRef<SpeechRecognition | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const directoryInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            setSpeechRecognitionSupported(false);
+            return;
+        }
         if (SpeechRecognition) {
             recognitionRef.current = new SpeechRecognition();
             recognitionRef.current.continuous = true;
             recognitionRef.current.interimResults = true;
-
-            recognitionRef.current.onresult = (event: any) => {
+            recognitionRef.current.onresult = (event: SpeechRecognitionEvent) => {
                 let finalTranscript = '';
                 for (let i = event.resultIndex; i < event.results.length; ++i) {
                     if (event.results[i].isFinal) {
@@ -78,11 +106,11 @@ const NewProjectCreator: React.FC = () => {
             };
 
             recognitionRef.current.onend = () => setIsListening(false);
-            recognitionRef.current.onerror = (event: any) => {
+            recognitionRef.current.onerror = (event: ErrorEvent) => {
                 console.error("Speech recognition error", event.error);
                 alert(`Speech recognition error: ${event.error}. Please check your microphone permissions and try again.`);
                 setIsListening(false);
-            };
+            }
         }
     }, []);
 
@@ -104,7 +132,7 @@ const NewProjectCreator: React.FC = () => {
             const combined = [...prevFiles];
             const MAX_FILES = 100; // Increased limit for folders
             
-            const existingPaths = new Set(combined.filter(f => (f as any).webkitRelativePath).map(f => (f as any).webkitRelativePath));
+            const existingPaths = new Set(combined.filter((f): f is FileWithRelativePath => 'webkitRelativePath' in f).map(f => f.webkitRelativePath));
     
             for (const file of newFiles) {
                 if (combined.length >= MAX_FILES) {
@@ -112,7 +140,8 @@ const NewProjectCreator: React.FC = () => {
                     break;
                 }
     
-                const relativePath = (file as any).webkitRelativePath;
+                const fileWithRelativePath = file as FileWithRelativePath;
+                const relativePath = fileWithRelativePath.webkitRelativePath;
     
                 if (relativePath) { // It's from a directory
                     if (!existingPaths.has(relativePath)) {
@@ -120,7 +149,7 @@ const NewProjectCreator: React.FC = () => {
                         existingPaths.add(relativePath);
                     }
                 } else { // It's a single file
-                    if (!combined.some(f => !(f as any).webkitRelativePath && f.name === file.name && f.size === file.size && f.lastModified === file.lastModified)) {
+                    if (!combined.some(f => !('webkitRelativePath' in f) && f.name === file.name && f.size === file.size && f.lastModified === file.lastModified)) {
                         combined.push(file);
                     }
                 }
@@ -137,9 +166,9 @@ const NewProjectCreator: React.FC = () => {
         if (!prompt.trim() && files.length === 0) return;
         setIsProcessingFiles(true);
 
-        try {
-            let combinedPrompt = prompt.trim();
+        let combinedPrompt = prompt.trim();
 
+        try {
             if (files.length > 0) {
                 const fileContents = await Promise.all(
                     files.map(file => new Promise<string>((resolve, reject) => {
@@ -151,15 +180,26 @@ const NewProjectCreator: React.FC = () => {
                 );
 
                 const fileContext = fileContents.map((content, index) => {
-                    const file = files[index];
-                    const path = (file as any).webkitRelativePath || file.name;
+                    const file = files[index] as FileWithRelativePath;
+                    const path = file.webkitRelativePath || file.name;
                     return `\n\n---\n### Attached File: ${path}\n---\n${content}`;
                 }).join('');
                 
                 combinedPrompt += fileContext;
             }
+            
+            // This was a likely source of error. The reducer expects a Project object.
+            const newProject = {
+                id: Date.now().toString(),
+                name: combinedPrompt.substring(0, 50) || 'New Project',
+                lastModified: Date.now(),
+                status: 'draft',
+                // The reducer will fill in the rest of the simulationState from initialState
+                simulationState: {} as any, 
+            };
 
-            projectDispatch({ type: 'CREATE_PROJECT', payload: { prompt: combinedPrompt, project: {} as any } });
+            projectDispatch({ type: 'CREATE_PROJECT', payload: { prompt: combinedPrompt, project: newProject } });
+
         } catch (error) {
             console.error("Error processing files:", error);
             alert("There was an error reading the attached files. Please try again.");
@@ -205,7 +245,7 @@ const NewProjectCreator: React.FC = () => {
                 },
             });
     
-            const idea = JSON.parse(response.text.trim());
+            const idea: AppIdea = JSON.parse(response.text.trim());
     
             const formattedPrompt = `
 # Project: ${idea.title}
@@ -214,7 +254,7 @@ const NewProjectCreator: React.FC = () => {
 ${idea.description}
 
 ## Key Features
-${idea.keyFeatures.map((f:string) => `- ${f}`).join('\n')}
+${idea.keyFeatures.map(f => `- ${f}`).join('\n')}
 
 ## Target Audience
 ${idea.targetAudience}
@@ -296,10 +336,10 @@ ${idea.targetAudience}
                                 <PaperclipIcon className="h-5 w-5" />
                             </button>
                             <button
-                                title={isListening ? "Stop listening" : "Use microphone"}
+                                title={!speechRecognitionSupported ? "Speech recognition not supported by your browser" : (isListening ? "Stop listening" : "Use microphone")}
                                 onClick={toggleListening}
-                                disabled={!recognitionRef.current}
-                                className={`p-2 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                                disabled={!speechRecognitionSupported}
+                                className={`p-2 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent ${
                                     isListening
                                     ? 'text-red-500 bg-red-500/20 animate-pulse'
                                     : 'text-slate-400 hover:text-cyan-400 hover:bg-slate-700'
@@ -317,7 +357,7 @@ ${idea.targetAudience}
                         hidden
                         onChange={(e) => {
                             handleFiles(e.target.files);
-                            if(e.target) e.target.value = ''; // Reset for re-uploading the same file
+                            if(e.target) (e.target as HTMLInputElement).value = ''; // Reset for re-uploading the same file
                         }}
                         accept=".txt,.md,.js,.ts,.html,.css,.json,.py,application/pdf,image/*"
                     />

@@ -1,6 +1,6 @@
 
 import React, { createContext, useContext, useReducer, useEffect, useMemo, useCallback } from 'react';
-import type { SettingsState, SettingsAction, LLMProviderName, ApiKeys } from '../types';
+import type { SettingsState, SettingsAction, LLMProviderName } from '../types';
 import { settingsReducer, initialSettingsState } from './settingsReducer';
 import { useSettingsPersistence } from '../hooks/useSettingsPersistence';
 import { LLMService } from '../services/llm';

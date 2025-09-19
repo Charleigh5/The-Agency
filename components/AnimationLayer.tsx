@@ -51,7 +51,6 @@ const AnimationLayer: React.FC = () => {
   useEffect(() => {
     // Initial prompt to first agent animation
     if (currentAgentId === agents[0]?.id && completedAgentIds.length === 0) {
-      const promptEl = document.getElementById('prompt-display'); // Placeholder ID
       const firstAgentEl = document.getElementById(`agent-${agents[0].id}`);
       // As there's no prompt-display, we'll simulate from top-center
       const pseudoPromptEl = {
@@ -67,9 +66,6 @@ const AnimationLayer: React.FC = () => {
 
   useEffect(() => {
     if (completedAgentIds.length === 0) return;
-
-    const lastCompletedId = completedAgentIds[completedAgentIds.length - 1];
-    const lastCompletedAgent = agents.find(a => a.id === lastCompletedId);
 
     // This logic needs to be adapted for the orchestrator model
     // For now, let's trigger an animation when an agent becomes 'processing'

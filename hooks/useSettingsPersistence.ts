@@ -23,7 +23,8 @@ export const useSettingsPersistence = () => {
             // Avoid saving the env key to localStorage
             const settingsToSave = { ...settings };
             if (settingsToSave.apiKeys.gemini === process.env.API_KEY) {
-                const { gemini, ...otherKeys } = settingsToSave.apiKeys;
+                const otherKeys = { ...settingsToSave.apiKeys };
+                delete otherKeys.gemini;
                 settingsToSave.apiKeys = otherKeys;
             }
             localStorage.setItem(STORAGE_KEY, JSON.stringify(settingsToSave));

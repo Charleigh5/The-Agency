@@ -13,7 +13,7 @@ import ImageModeView from '../components/ImageModeView';
 import CompareModeView from '../components/CompareModeView';
 import AnimationLayer from '../components/AnimationLayer';
 import KnowledgeBaseViewer from '../components/KnowledgeBaseViewer';
-import { useMediaQuery } from '../hooks/useMediaQuery';
+
 import MobilePanel from '../components/MobilePanel';
 import MobileToolbar, { MobileView } from '../components/MobileToolbar';
 import FileExplorer from '../components/FileExplorer';
@@ -61,7 +61,7 @@ const SimulationWorkspace: React.FC = () => {
     const [leftPanelWidth, setLeftPanelWidth] = useState(320);
     const [rightPanelWidth, setRightPanelWidth] = useState(500);
     
-    const isMobile = useMediaQuery('(max-width: 767px)');
+    
     const [mobileView, setMobileView] = useState<MobileView>('artifact');
 
     const resizingHandle = useRef<'left' | 'right' | null>(null);

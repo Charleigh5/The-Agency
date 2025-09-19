@@ -1,6 +1,6 @@
 
 import React, { useEffect, useMemo, useState, useRef } from 'react';
-import type { Artifact, Agent } from '../types';
+import type { Artifact } from '../types';
 import ToolInvocationSection from './ToolInvocationSection';
 import ReasoningAnalysis from './ReasoningAnalysis';
 import { useSimulation } from '../state/SimulationContext';
@@ -142,7 +142,7 @@ const ArtifactViewer: React.FC<ArtifactViewerProps> = ({ viewingData }) => {
 
         return () => clearTimeout(timer);
     }
-  }, [mainContentHtml, editorMode]);
+  }, [mainContent, mainContentHtml, editorMode]);
 
   useEffect(() => {
     if (editorMode === 'edit') {

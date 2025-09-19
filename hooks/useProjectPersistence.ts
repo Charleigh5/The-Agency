@@ -1,6 +1,6 @@
 
 import { useCallback } from 'react';
-import type { Project } from '../types';
+import type { Project, Artifact } from '../types';
 
 const STORAGE_KEY = 'agentic_projects';
 
@@ -11,9 +11,9 @@ export const useProjectPersistence = () => {
             if (storedProjects) {
                 const projects = JSON.parse(storedProjects);
                 // Ensure timestamps are Date objects after parsing
-                Object.values(projects).forEach((proj: any) => {
+                Object.values(projects).forEach((proj: Project) => {
                     if (proj.simulationState?.generatedArtifacts) {
-                        Object.values(proj.simulationState.generatedArtifacts).forEach((art: any) => {
+                        Object.values(proj.simulationState.generatedArtifacts).forEach((art: Artifact) => {
                             if (art.timestamp) {
                                 art.timestamp = new Date(art.timestamp);
                             }

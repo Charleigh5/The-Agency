@@ -154,7 +154,7 @@ export const simulationReducer = (state: SimulationState, action: Action): Simul
         
         return { ...state, agents };
     }
-    case 'SELECT_ARTIFACT':
+    case 'SELECT_ARTIFACT': {
         const agentId = Object.keys(state.generatedArtifacts).find(id => state.generatedArtifacts[id].title === action.payload);
         const selectedAgent = agentId ? state.agents.find(a => a.id === agentId) : null;
         return {
@@ -162,6 +162,7 @@ export const simulationReducer = (state: SimulationState, action: Action): Simul
             selectedArtifactTitle: action.payload,
             selectedAgent: selectedAgent || state.selectedAgent,
         };
+    }
     case 'UPDATE_ARTIFACT_CONTENT': {
         const { agentId, newContent } = action.payload;
         if (!state.generatedArtifacts[agentId]) return state;

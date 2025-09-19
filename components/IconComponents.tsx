@@ -133,13 +133,4 @@ export const FolderPlusIcon: React.FC<IconProps> = ({ className }) => (
     </svg>
 );
 
-export const AGENT_ICONS: { [key: string]: React.ComponentType<IconProps> } = {
-  analyst: AnalystIcon,
-  pm: PMIcon,
-  ux: UXIcon,
-  architect: ArchitectIcon,
-  po: POIcon,
-  dev: DevIcon,
-  qa: QAIcon,
-  orchestrator: OrchestratorIcon,
-};
+

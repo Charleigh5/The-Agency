@@ -25,8 +25,14 @@ export class GeminiProvider implements LLMProvider {
     }
 
     const { model, prompt, systemInstruction, jsonResponseSchema } = options;
+
+    interface GeminiGenerateContentConfig {
+      systemInstruction?: string;
+      responseMimeType?: string;
+      responseSchema?: object;
+    }
     
-    const config: any = {};
+    const config: GeminiGenerateContentConfig = {};
     if (systemInstruction) {
       config.systemInstruction = systemInstruction;
     }
